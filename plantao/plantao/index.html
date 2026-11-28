@@ -16,7 +16,17 @@ function login(){let u=document.getElementById('username').value.trim(),p=docume
 function openApp(){current=JSON.parse(sessionStorage.getItem('m_user')||'null');if(!current)return;document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('hello').textContent='Bom plantão, '+current.name+'!';document.getElementById('userInfo').textContent=current.role+' • Acesso individual';document.getElementById('accountText').textContent=current.name+' — '+current.role;fill();render()}
 function logout(){sessionStorage.removeItem('m_user');location.reload()}
 function show(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));if(btn)btn.classList.add('on');render()}
-function fill(){document.querySelectorAll('select[name=quarto]').forEach(s=>{let first=s.options[0].outerHTML;s.innerHTML=first+rooms.map(r=>`<option>${r}</option>`).join('')})}
+function fill(){
+  document.querySelectorAll('select[name="quarto"]').forEach(s=>{
+    const first = s.options.length
+      ? s.options[0].outerHTML
+      : '<option value="">Selecione o apartamento</option>';
+
+    s.innerHTML = first + rooms.map(r =>
+      `<option value="${r}">${r}</option>`
+    ).join('');
+  });
+}
 const stamp=()=>new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('handForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);hands.unshift({data:stamp(),sai:f.get('sai'),entra:f.get('entra'),turno:f.get('turno'),chaves:f.get('chaves'),resumo:f.get('resumo'),pendencias:f.get('pendencias')});put('hands',hands);e.target.reset();render();alert('Passagem salva neste dispositivo.')}
 document.getElementById('occForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);occ.unshift({id:Date.now(),data:stamp(),categoria:f.get('categoria'),quarto:f.get('quarto'),assunto:f.get('assunto'),prioridade:f.get('prioridade'),descricao:f.get('descricao'),acao:f.get('acao'),status:'Aguardando gerente'});put('occ',occ);e.target.reset();render();alert('Ocorrência enviada para conferência.')}
